@@ -14,6 +14,14 @@ import { inngest, functions } from "./lib/inngest.js";
 import { initializeSocket } from "./lib/socket.js";
 import { rateLimiter } from "./middleware/rateLimiter.js";
 import { sanitizeInput } from "./middleware/validators.js";
+import { validateEnvironment, printFeatureAvailability } from "./lib/validateEnv.js";
+import { 
+  initSentry, 
+  sentryRequestHandler, 
+  sentryTracingHandler, 
+  sentryErrorHandler,
+  captureException 
+} from "./lib/sentry.js";
 
 import chatRoutes from "./routes/chatRoutes.js";
 import sessionRoutes from "./routes/sessionRoute.js";
@@ -22,10 +30,23 @@ import problemRoutes from "./routes/problemRoutes.js";
 
 console.log("Starting server initialization...");
 
+// Validate environment variables
+validateEnvironment();
+printFeatureAvailability();
+
 const app = express();
 const httpServer = createServer(app);
 
 const __dirname = path.resolve();
+
+// Initialize Sentry (must be first)
+initSentry(app);
+
+// Sentry request handler (must be first middleware)
+app.use(sentryRequestHandler());
+
+// Sentry tracing handler (for performance monitoring)
+app.use(sentryTracingHandler());
 
 // Initialize Socket.io
 initializeSocket(httpServer);
@@ -66,11 +87,22 @@ app.use("/api/execute", executionRoutes);
 app.use("/api/problems", problemRoutes);
 
 app.get("/health", (req, res) => {
+  const { getFeatureAvailability } = require('./lib/validateEnv.js');
+  const features = getFeatureAvailability();
+  
   res.status(200).json({ 
     status: "ok", 
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
-    environment: ENV.NODE_ENV
+    environment: ENV.NODE_ENV,
+    features: {
+      authentication: features.authentication,
+      videoChat: features.videoChat,
+      codeExecution: features.codeExecution,
+      errorTracking: features.errorTracking,
+      backgroundJobs: features.backgroundJobs,
+    },
+    version: process.env.npm_package_version || '1.0.0',
   });
 });
 
@@ -83,19 +115,34 @@ if (ENV.NODE_ENV === "production") {
   });
 }
 
+// Sentry error handler (must be before other error handlers)
+app.use(sentryErrorHandler());
+
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Global error handler:', err);
   
+  // Capture exception in Sentry (if not already captured)
+  if (!err.sentryEventId) {
+    captureException(err, {
+      url: req.url,
+      method: req.method,
+      userId: req.user?._id,
+    });
+  }
+  
   // Don't leak error details in production
   if (ENV.NODE_ENV === 'production') {
     res.status(err.status || 500).json({
-      message: err.message || 'Internal Server Error'
+      message: err.message || 'Internal Server Error',
+      // Include Sentry event ID so users can reference it in support tickets
+      eventId: err.sentryEventId,
     });
   } else {
     res.status(err.status || 500).json({
       message: err.message || 'Internal Server Error',
-      stack: err.stack
+      stack: err.stack,
+      eventId: err.sentryEventId,
     });
   }
 });

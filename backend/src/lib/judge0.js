@@ -12,7 +12,7 @@ export const LANGUAGE_IDS = {
 
 // Judge0 Configuration
 const JUDGE0_API_URL = process.env.JUDGE0_API_URL || 'https://judge0-ce.p.rapidapi.com';
-const JUDGE0_API_KEY = process.env.JUDGE0_API_KEY;
+const JUDGE0_API_KEY = process.env.JUDGE0_API_KEY || process.env.RAPIDAPI_KEY; // Support both env variable names
 const JUDGE0_HOST = 'judge0-ce.p.rapidapi.com';
 
 // Create axios instance for Judge0
@@ -23,6 +23,7 @@ const judge0Client = axios.create({
     'X-RapidAPI-Key': JUDGE0_API_KEY || 'demo-key',
     'X-RapidAPI-Host': JUDGE0_HOST,
   },
+  timeout: 30000, // 30 second timeout
 });
 
 /**
@@ -64,6 +65,18 @@ export async function submitCode(code, language, stdin = '') {
     };
   } catch (error) {
     console.error('Error submitting code to Judge0:', error.response?.data || error.message);
+    
+    // Provide helpful error messages
+    if (error.code === 'ECONNABORTED') {
+      throw new Error('Request timeout - Judge0 API is not responding');
+    }
+    if (error.response?.status === 401) {
+      throw new Error('Invalid Judge0 API key - check your RAPIDAPI_KEY in .env');
+    }
+    if (error.response?.status === 429) {
+      throw new Error('Rate limit exceeded - too many code executions. Try again later.');
+    }
+    
     throw new Error(error.response?.data?.message || 'Failed to submit code for execution');
   }
 }
@@ -103,6 +116,11 @@ export async function getSubmission(token) {
     };
   } catch (error) {
     console.error('Error getting submission from Judge0:', error.response?.data || error.message);
+    
+    if (error.response?.status === 404) {
+      throw new Error('Submission not found - it may have expired');
+    }
+    
     throw new Error('Failed to get execution result');
   }
 }

@@ -1,0 +1,65 @@
+name: Production Deployment
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+jobs:
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Run Backend Tests
+        run: |
+          cd backend
+          npm ci
+          npm test
+      
+      - name: Run Frontend Tests
+        run: |
+          cd frontend
+          npm ci --legacy-peer-deps
+          npm test
+      
+      - name: Build Frontend
+        run: |
+          cd frontend
+          npm run build
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ secrets.PROD_VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_API_URL: ${{ secrets.PROD_VITE_API_URL }}
+          VITE_STREAM_API_KEY: ${{ secrets.PROD_VITE_STREAM_API_KEY }}
+      
+      - name: Deploy to Render
+        run: |
+          curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK_PROD }}
+      
+      - name: Notify Deployment
+        if: success()
+        run: |
+          echo "✅ Production deployment successful"
+          echo "Version: ${{ github.ref_name }}"
+      
+      - name: Notify Failure
+        if: failure()
+        run: |
+          echo "❌ Production deployment failed"

@@ -11,6 +11,7 @@ import CreateSession from './pages/CreateSession';
 import SessionRoom from './pages/SessionRoom';
 import History from './pages/History';
 import Problems from './pages/Problems';
+import ProblemDetail from './pages/ProblemDetail';
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -127,6 +128,14 @@ function App() {
                     element={
                       <ProtectedRoute>
                         <Problems />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/problems/:slug"
+                    element={
+                      <ProtectedRoute>
+                        <ProblemDetail />
                       </ProtectedRoute>
                     }
                   />
