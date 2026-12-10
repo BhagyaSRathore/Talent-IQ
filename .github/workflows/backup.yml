@@ -38,7 +38,7 @@ jobs:
           npm run backup
       
       - name: Upload Backup Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: database-backup-${{ github.run_number }}
           path: backend/backups/
