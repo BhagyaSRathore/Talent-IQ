@@ -204,12 +204,12 @@ const Problems = () => {
                   </div>
 
                   <p className="text-sm text-slate-600 mb-3 line-clamp-2">
-                    {problem.description.substring(0, 100)}...
+                    {problem.description ? problem.description.substring(0, 100) + '...' : 'No description available'}
                   </p>
 
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span className="capitalize">{problem.category.replace(/-/g, ' ')}</span>
-                    {problem.stats.acceptanceRate > 0 && (
+                    {problem.stats?.acceptanceRate > 0 && (
                       <span>{problem.stats.acceptanceRate}% acceptance</span>
                     )}
                   </div>
@@ -219,6 +219,16 @@ const Problems = () => {
                       {problem.companies.slice(0, 3).map((company, idx) => (
                         <span key={idx} className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
                           {company}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {problem.tags && problem.tags.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {problem.tags.slice(0, 3).map((tag, idx) => (
+                        <span key={idx} className="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded">
+                          {tag}
                         </span>
                       ))}
                     </div>

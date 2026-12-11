@@ -20,6 +20,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    role: {
+      type: String,
+      enum: ['host', 'participant', null],
+      default: null,
+    },
   },
   { timestamps: true } // createdAt, updatedAt
 );

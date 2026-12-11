@@ -179,15 +179,15 @@ const CodeEditor = ({
   }, [fontSize]);
 
   return (
-    <div className="flex flex-col h-full bg-slate-900">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-slate-800 border-b border-slate-700">
-        <div className="flex items-center space-x-4">
+    <div className="flex flex-col h-full bg-slate-900 overflow-hidden">
+      {/* Toolbar - Fixed at top */}
+      <div className="flex-shrink-0 flex items-center justify-between px-4 py-2.5 bg-slate-800 border-b border-slate-700">
+        <div className="flex items-center space-x-3">
           {/* Language Selector */}
           <select
             value={language}
             onChange={(e) => handleLanguageChange(e.target.value)}
-            className="px-3 py-1.5 bg-slate-700 text-white text-sm rounded border border-slate-600 focus:border-blue-500 focus:outline-none cursor-pointer"
+            className="px-3 py-1.5 bg-slate-700 text-white text-sm font-semibold rounded-lg border border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none cursor-pointer transition-all"
           >
             {LANGUAGE_OPTIONS.map((lang) => (
               <option key={lang.value} value={lang.value}>
@@ -200,7 +200,7 @@ const CodeEditor = ({
           <select
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
-            className="px-3 py-1.5 bg-slate-700 text-white text-sm rounded border border-slate-600 focus:border-blue-500 focus:outline-none cursor-pointer"
+            className="px-3 py-1.5 bg-slate-700 text-white text-sm font-semibold rounded-lg border border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none cursor-pointer transition-all"
           >
             <option value="vs-dark">Dark</option>
             <option value="light">Light</option>
@@ -209,7 +209,7 @@ const CodeEditor = ({
 
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="p-1.5 text-slate-400 hover:text-white transition-colors"
+            className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-all"
             title="Settings"
           >
             <Settings className="h-4 w-4" />
@@ -219,7 +219,7 @@ const CodeEditor = ({
         <div className="flex items-center space-x-2">
           <button
             onClick={handleReset}
-            className="px-3 py-1.5 text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded transition-colors flex items-center space-x-1"
+            className="px-3 py-1.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-all flex items-center space-x-1.5"
             title="Reset Code"
           >
             <RotateCcw className="h-4 w-4" />
@@ -229,7 +229,7 @@ const CodeEditor = ({
           <button
             onClick={handleRun}
             disabled={isRunning}
-            className="px-4 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm rounded font-semibold transition-colors flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-1.5 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white text-sm rounded-lg font-bold transition-all flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-green-500/50"
           >
             {isRunning ? (
               <>
@@ -248,10 +248,10 @@ const CodeEditor = ({
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="px-4 py-3 bg-slate-800 border-b border-slate-700">
+        <div className="flex-shrink-0 px-4 py-3 bg-slate-800 border-b border-slate-700">
           <div className="flex items-center space-x-4">
             <label className="flex items-center space-x-2 text-sm text-slate-300">
-              <span>Font Size:</span>
+              <span className="font-semibold">Font Size:</span>
               <input
                 type="range"
                 min="12"
@@ -260,14 +260,14 @@ const CodeEditor = ({
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 className="w-32"
               />
-              <span className="text-white w-8">{fontSize}</span>
+              <span className="text-white font-bold w-8">{fontSize}px</span>
             </label>
           </div>
         </div>
       )}
 
-      {/* Editor */}
-      <div className="flex-1">
+      {/* Editor - Takes remaining space */}
+      <div className="flex-1 min-h-0 overflow-hidden">
         <Editor
           height="100%"
           language={language}
@@ -281,6 +281,10 @@ const CodeEditor = ({
             readOnly: false,
             cursorStyle: 'line',
             automaticLayout: true,
+            scrollBeyondLastLine: false,
+            minimap: { enabled: true },
+            wordWrap: 'on',
+            fontSize: fontSize,
           }}
         />
       </div>

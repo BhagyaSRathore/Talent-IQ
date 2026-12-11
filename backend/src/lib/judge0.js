@@ -41,13 +41,13 @@ export async function submitCode(code, language, stdin = '') {
       throw new Error(`Unsupported language: ${language}`);
     }
 
-    // Check if Judge0 is configured
-    if (!JUDGE0_API_KEY || JUDGE0_API_KEY === 'demo-key') {
-      console.warn('⚠️  Judge0 API not configured - returning mock response');
-      return {
-        token: `mock_${Date.now()}`,
-        isMock: true,
-      };
+    // Check if Judge0 is configured - NEVER return mock
+    if (!JUDGE0_API_KEY || JUDGE0_API_KEY === 'demo-key' || JUDGE0_API_KEY === 'your_rapidapi_key_here') {
+      throw new Error(
+        'Judge0 API is not configured. ' +
+        'Please add RAPIDAPI_KEY to backend/.env file. ' +
+        'Get a free API key from https://rapidapi.com/judge0-official/api/judge0-ce'
+      );
     }
 
     const response = await judge0Client.post('/submissions?base64_encoded=false&wait=false', {
@@ -71,13 +71,19 @@ export async function submitCode(code, language, stdin = '') {
       throw new Error('Request timeout - Judge0 API is not responding');
     }
     if (error.response?.status === 401) {
-      throw new Error('Invalid Judge0 API key - check your RAPIDAPI_KEY in .env');
+      throw new Error('Invalid Judge0 API key. Check RAPIDAPI_KEY in backend/.env file.');
+    }
+    if (error.response?.status === 403) {
+      throw new Error(
+        'Not subscribed to Judge0 API. ' +
+        'Subscribe to the FREE plan at https://rapidapi.com/judge0-official/api/judge0-ce'
+      );
     }
     if (error.response?.status === 429) {
       throw new Error('Rate limit exceeded - too many code executions. Try again later.');
     }
     
-    throw new Error(error.response?.data?.message || 'Failed to submit code for execution');
+    throw new Error(error.response?.data?.message || error.message || 'Failed to submit code for execution');
   }
 }
 
@@ -88,19 +94,6 @@ export async function submitCode(code, language, stdin = '') {
  */
 export async function getSubmission(token) {
   try {
-    // Handle mock submissions
-    if (token.startsWith('mock_')) {
-      return {
-        status: { id: 3, description: 'Accepted' },
-        stdout: 'Mock execution successful!\nJudge0 API not configured.\nConfigure JUDGE0_API_KEY in .env to enable real code execution.',
-        stderr: null,
-        compile_output: null,
-        time: '0.001',
-        memory: 2048,
-        isMock: true,
-      };
-    }
-
     const response = await judge0Client.get(`/submissions/${token}?base64_encoded=false`);
     
     return {
@@ -134,13 +127,8 @@ export async function getSubmission(token) {
  */
 export async function executeCode(code, language, stdin = '') {
   try {
-    // Submit code
+    // Submit code - will throw error if not configured
     const submission = await submitCode(code, language, stdin);
-    
-    // If mock, return immediately
-    if (submission.isMock) {
-      return await getSubmission(submission.token);
-    }
 
     // Poll for result (max 30 seconds)
     const maxAttempts = 30;

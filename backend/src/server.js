@@ -5,6 +5,7 @@ import express from "express";
 import { createServer } from "http";
 import path from "path";
 import cors from "cors";
+import mongoose from "mongoose";
 import { serve } from "inngest/express";
 import { clerkMiddleware } from "@clerk/express";
 
@@ -87,21 +88,21 @@ app.use("/api/execute", executionRoutes);
 app.use("/api/problems", problemRoutes);
 
 app.get("/health", (req, res) => {
-  const { getFeatureAvailability } = require('./lib/validateEnv.js');
-  const features = getFeatureAvailability();
+  const features = {
+    authentication: !!(ENV.CLERK_PUBLISHABLE_KEY && ENV.CLERK_SECRET_KEY),
+    videoChat: !!(ENV.STREAM_API_KEY && ENV.STREAM_API_SECRET),
+    codeExecution: !!(ENV.RAPIDAPI_KEY || ENV.JUDGE0_API_KEY),
+    errorTracking: !!ENV.SENTRY_DSN,
+    backgroundJobs: !!(ENV.INNGEST_EVENT_KEY && ENV.INNGEST_SIGNING_KEY),
+    database: mongoose.connection.readyState === 1,
+  };
   
   res.status(200).json({ 
     status: "ok", 
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
     environment: ENV.NODE_ENV,
-    features: {
-      authentication: features.authentication,
-      videoChat: features.videoChat,
-      codeExecution: features.codeExecution,
-      errorTracking: features.errorTracking,
-      backgroundJobs: features.backgroundJobs,
-    },
+    features,
     version: process.env.npm_package_version || '1.0.0',
   });
 });

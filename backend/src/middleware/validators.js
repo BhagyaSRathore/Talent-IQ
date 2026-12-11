@@ -38,8 +38,15 @@ export const validateSessionCreation = (req, res, next) => {
 export const validateSessionId = (req, res, next) => {
   const { id } = req.params;
 
-  // Basic MongoDB ObjectId validation (24 hex characters)
-  if (!id || !/^[0-9a-fA-F]{24}$/.test(id)) {
+  if (!id) {
+    return res.status(400).json({ message: 'Session ID is required' });
+  }
+
+  // Check for MongoDB ObjectId format (24 hex characters) OR mock session ID format
+  const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
+  const isMockId = /^mock_session_\d+_[a-z0-9]+$/.test(id);
+
+  if (!isMongoId && !isMockId) {
     return res.status(400).json({ message: 'Invalid session ID format' });
   }
 

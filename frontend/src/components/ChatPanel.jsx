@@ -84,10 +84,13 @@ const ChatPanel = ({ sessionId, callId, user }) => {
 
   if (loading) {
     return (
-      <div className="h-full flex items-center justify-center bg-background">
+      <div className="h-full flex items-center justify-center bg-slate-950">
         <div className="text-center">
-          <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-2" />
-          <p className="text-text-secondary text-sm">Connecting...</p>
+          <div className="relative mb-5">
+            <div className="w-14 h-14 border-4 border-blue-500/20 rounded-full mx-auto"></div>
+            <div className="absolute inset-0 w-14 h-14 border-4 border-transparent border-t-blue-500 rounded-full animate-spin mx-auto"></div>
+          </div>
+          <p className="text-slate-400 text-sm font-semibold">Connecting to chat...</p>
         </div>
       </div>
     );
@@ -95,19 +98,19 @@ const ChatPanel = ({ sessionId, callId, user }) => {
 
   if (error) {
     return (
-      <div className="h-full flex items-center justify-center bg-background p-4">
+      <div className="h-full flex items-center justify-center bg-slate-950 p-5">
         <div className="text-center max-w-xs">
-          <div className="w-12 h-12 bg-warning/10 rounded-full flex items-center justify-center mb-3 mx-auto">
-            <AlertCircle className="h-6 w-6 text-warning" />
+          <div className="w-16 h-16 bg-yellow-500/10 rounded-2xl border border-yellow-500/20 flex items-center justify-center mb-4 mx-auto">
+            <AlertCircle className="h-8 w-8 text-yellow-400" />
           </div>
-          <h3 className="text-sm font-semibold text-text-primary mb-2">Chat Setup Required</h3>
-          <p className="text-xs text-text-secondary mb-3">{error}</p>
-          <details className="text-xs text-text-tertiary bg-surface-elevated p-3 rounded-lg border border-border text-left">
-            <summary className="font-semibold cursor-pointer mb-2">Setup Steps</summary>
-            <ol className="space-y-1 list-decimal list-inside text-xs">
-              <li>Get API keys from getstream.io</li>
+          <h3 className="text-base font-bold text-white mb-2">Chat Setup Required</h3>
+          <p className="text-xs text-slate-400 mb-4 leading-relaxed">{error}</p>
+          <details className="text-xs text-slate-500 bg-slate-900 p-4 rounded-xl border border-slate-800 text-left">
+            <summary className="font-bold cursor-pointer mb-3 text-slate-300">Setup Steps</summary>
+            <ol className="space-y-1.5 list-decimal list-inside text-xs leading-relaxed">
+              <li>Get API keys from <span className="text-blue-400 font-semibold">getstream.io</span></li>
               <li>Configure environment variables</li>
-              <li>Restart servers</li>
+              <li>Restart both servers</li>
             </ol>
           </details>
         </div>
@@ -117,8 +120,8 @@ const ChatPanel = ({ sessionId, callId, user }) => {
 
   if (!chatClient || !channel) {
     return (
-      <div className="h-full flex items-center justify-center bg-background">
-        <p className="text-text-tertiary text-sm">Initializing chat...</p>
+      <div className="h-full flex items-center justify-center bg-slate-950">
+        <p className="text-slate-500 text-sm font-semibold">Initializing chat...</p>
       </div>
     );
   }

@@ -306,6 +306,37 @@
   scrollbar-color: rgb(var(--color-border)) rgb(var(--color-background));
 }
 
+/* Thin scrollbar utilities */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgb(71 85 105);
+  border-radius: 10px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgb(100 116 139);
+}
+
+.scrollbar-thumb-slate-700::-webkit-scrollbar-thumb {
+  background: rgb(51 65 85);
+}
+
+.scrollbar-thumb-slate-600::-webkit-scrollbar-thumb:hover {
+  background: rgb(71 85 105);
+}
+
+.scrollbar-track-slate-900::-webkit-scrollbar-track {
+  background: rgb(15 23 42);
+}
+
 /* ============================================
    ANIMATIONS
    ============================================ */
@@ -338,6 +369,24 @@
   }
 }
 
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.5);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out;
 }
@@ -358,6 +407,14 @@
   background-size: 1000px 100%;
 }
 
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
 /* ============================================
    FOCUS VISIBLE (A11Y)
    ============================================ */
@@ -369,84 +426,183 @@
    STREAM SDK CUSTOM STYLES
    ============================================ */
 
-/* Stream Video Customization */
+/* Stream Video Customization - Enhanced */
 .str-video__call-stats {
-  @apply bg-surface-elevated/95 backdrop-blur-sm border border-border rounded-lg;
+  @apply bg-slate-900/95 backdrop-blur-sm border border-slate-800 rounded-xl shadow-xl;
 }
 
 .str-video__participant-view {
-  @apply rounded-lg overflow-hidden border border-border;
+  @apply rounded-xl overflow-hidden border-2 border-slate-800 shadow-2xl;
 }
 
 .str-video__call-controls {
-  @apply bg-surface-elevated/95 backdrop-blur-sm border-t border-border;
+  @apply bg-slate-900/95 backdrop-blur-sm border-t border-slate-800;
 }
 
 .str-video__composite-button {
-  @apply rounded-lg transition-all duration-200;
+  @apply rounded-xl transition-all duration-200 hover:scale-105;
 }
 
-/* Stream Chat Customization */
+.str-video__participant-details {
+  @apply bg-gradient-to-t from-slate-900/90 to-transparent backdrop-blur-sm;
+}
+
+/* Stream Chat Customization - Enhanced */
 .stream-chat-custom .str-chat {
   font-family: 'Inter', system-ui, sans-serif;
   height: 100%;
+  background: rgb(2, 6, 23);
 }
 
 .stream-chat-custom .str-chat__container {
-  @apply bg-background;
+  background: rgb(2, 6, 23);
   height: 100%;
 }
 
 .stream-chat-custom .str-chat__main-panel {
-  @apply bg-background;
+  background: rgb(2, 6, 23);
 }
 
 .stream-chat-custom .str-chat__list {
-  @apply bg-background p-4;
+  background: rgb(2, 6, 23);
+  padding: 1rem;
+  overflow-y: auto !important;
+  max-height: 100%;
+}
+
+/* Chat list scrollbar */
+.stream-chat-custom .str-chat__list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.stream-chat-custom .str-chat__list::-webkit-scrollbar-track {
+  background: rgb(15, 23, 42);
+  border-radius: 10px;
+}
+
+.stream-chat-custom .str-chat__list::-webkit-scrollbar-thumb {
+  background: rgb(51, 65, 85);
+  border-radius: 10px;
+}
+
+.stream-chat-custom .str-chat__list::-webkit-scrollbar-thumb:hover {
+  background: rgb(71, 85, 105);
 }
 
 .stream-chat-custom .str-chat__message-simple {
-  @apply bg-surface-elevated rounded-lg p-3 mb-2;
+  background: rgb(15, 23, 42);
+  border-radius: 0.75rem;
+  padding: 0.875rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid rgb(30, 41, 59);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .stream-chat-custom .str-chat__message-simple--me {
-  @apply bg-primary/10;
+  background: rgba(59, 130, 246, 0.15);
+  border-color: rgba(59, 130, 246, 0.3);
 }
 
 .stream-chat-custom .str-chat__input {
-  @apply bg-surface-elevated border-t border-border p-3;
+  background: rgb(15, 23, 42);
+  border-top: 1px solid rgb(30, 41, 59);
+  padding: 1rem;
 }
 
 .stream-chat-custom .str-chat__input-flat {
-  @apply bg-surface rounded-lg border border-border;
+  background: rgb(30, 41, 59);
+  border-radius: 0.75rem;
+  border: 1px solid rgb(51, 65, 85);
+  padding: 0.5rem;
 }
 
 .stream-chat-custom .str-chat__textarea textarea {
-  @apply bg-transparent text-text-primary;
+  background: transparent;
+  color: rgb(248, 250, 252);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.stream-chat-custom .str-chat__textarea textarea::placeholder {
+  color: rgb(100, 116, 139);
 }
 
 .stream-chat-custom .str-chat__message-text-inner {
-  @apply text-text-primary;
+  color: rgb(226, 232, 240);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .stream-chat-custom .str-chat__message-simple--me .str-chat__message-text-inner {
-  @apply text-primary;
+  color: rgb(191, 219, 254);
 }
 
 .stream-chat-custom .str-chat__avatar {
-  @apply rounded-full;
+  border-radius: 9999px;
+  border: 2px solid rgb(51, 65, 85);
 }
 
 .stream-chat-custom .str-chat__date-separator {
-  @apply text-text-tertiary text-xs;
+  color: rgb(100, 116, 139);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .stream-chat-custom .str-chat__message-sender-name {
-  @apply text-text-secondary font-semibold;
+  color: rgb(148, 163, 184);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  margin-bottom: 0.25rem;
 }
 
 .stream-chat-custom .str-chat__message-timestamp {
-  @apply text-text-tertiary text-xs;
+  color: rgb(100, 116, 139);
+  font-size: 0.6875rem;
+}
+
+.stream-chat-custom .str-chat__send-button {
+  background: linear-gradient(135deg, rgb(59, 130, 246) 0%, rgb(37, 99, 235) 100%);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  transition: all 0.2s;
+}
+
+.stream-chat-custom .str-chat__send-button:hover {
+  background: linear-gradient(135deg, rgb(37, 99, 235) 0%, rgb(29, 78, 216) 100%);
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.stream-chat-custom .str-chat__message-actions-box {
+  background: rgb(30, 41, 59);
+  border: 1px solid rgb(51, 65, 85);
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.stream-chat-custom .str-chat__message-actions-list-item {
+  color: rgb(203, 213, 225);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  transition: all 0.15s;
+}
+
+.stream-chat-custom .str-chat__message-actions-list-item:hover {
+  background: rgb(51, 65, 85);
+  color: rgb(248, 250, 252);
+}
+
+/* Hide Stream Video's default participant counter */
+.str-video__participant-count,
+.str-video__call-stats__participant-count {
+  display: none !important;
+}
+
+/* Hide any default Stream UI overlays */
+.str-video__participant-view__overlay {
+  display: none !important;
 }
 
 /* ============================================

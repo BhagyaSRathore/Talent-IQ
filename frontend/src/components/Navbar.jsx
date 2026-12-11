@@ -1,11 +1,13 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { UserButton, useUser } from '@clerk/clerk-react';
-import { Code2, Home, BookOpen, Video, History, Plus, Menu, X } from 'lucide-react';
+import { Code2, Home, BookOpen, Video, History, Plus, Menu, X, User } from 'lucide-react';
 import { useState } from 'react';
 import ThemeToggle from './ThemeToggle';
+import { useRole } from '../context/RoleContext';
 
 const Navbar = () => {
   const { isSignedIn } = useUser();
+  const { isHost, isParticipant, role } = useRole();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -19,6 +21,7 @@ const Navbar = () => {
     { path: '/problems', icon: BookOpen, label: 'Problems' },
     { path: '/sessions', icon: Video, label: 'Sessions' },
     { path: '/history', icon: History, label: 'History' },
+    { path: '/profile', icon: User, label: 'Profile' },
   ];
 
   return (
@@ -58,14 +61,27 @@ const Navbar = () => {
           <div className="flex items-center gap-3">
             {isSignedIn && (
               <>
-                {/* New Session Button - Desktop */}
-                <button
-                  onClick={() => navigate('/create-session')}
-                  className="hidden md:flex btn btn-primary btn-sm"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>New Session</span>
-                </button>
+                {/* Role Badge */}
+                {role && (
+                  <div className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                    isHost 
+                      ? 'bg-blue-500/10 text-blue-500 border border-blue-500/20' 
+                      : 'bg-purple-500/10 text-purple-500 border border-purple-500/20'
+                  }`}>
+                    <span>{isHost ? '👨‍💼 Host' : '👤 Participant'}</span>
+                  </div>
+                )}
+
+                {/* New Session Button - Desktop - Only for Host */}
+                {isHost && (
+                  <button
+                    onClick={() => navigate('/create-session')}
+                    className="hidden md:flex btn btn-primary btn-sm"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>New Session</span>
+                  </button>
+                )}
 
                 {/* Mobile Menu Button */}
                 <button
@@ -110,6 +126,17 @@ const Navbar = () => {
       {isSignedIn && mobileMenuOpen && (
         <div className="md:hidden border-t border-border bg-surface animate-fade-in">
           <div className="px-4 py-3 space-y-1">
+            {/* Role Badge - Mobile */}
+            {role && (
+              <div className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold mb-3 ${
+                isHost 
+                  ? 'bg-blue-500/10 text-blue-500 border border-blue-500/20' 
+                  : 'bg-purple-500/10 text-purple-500 border border-purple-500/20'
+              }`}>
+                <span>{isHost ? '👨‍💼 Host' : '👤 Participant'}</span>
+              </div>
+            )}
+
             {navItems.map((item) => (
               <Link
                 key={item.path}
@@ -126,17 +153,19 @@ const Navbar = () => {
               </Link>
             ))}
             
-            {/* Mobile New Session Button */}
-            <button
-              onClick={() => {
-                navigate('/create-session');
-                setMobileMenuOpen(false);
-              }}
-              className="w-full flex items-center justify-center gap-2 mt-4 btn btn-primary"
-            >
-              <Plus className="h-4 w-4" />
-              <span>New Session</span>
-            </button>
+            {/* Mobile New Session Button - Only for Host */}
+            {isHost && (
+              <button
+                onClick={() => {
+                  navigate('/create-session');
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full flex items-center justify-center gap-2 mt-4 btn btn-primary"
+              >
+                <Plus className="h-4 w-4" />
+                <span>New Session</span>
+              </button>
+            )}
           </div>
         </div>
       )}
